@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Spoiler Wire — MCU Leaks & Theories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14161F;
+    --panel:#1C1F2B;
+    --panel2:#242838;
+    --line:#31364B;
+    --paper:#ECE6D4;
+    --muted:#8B90A0;
+    --red:#E8402A;
+    --gold:#D9A441;
+    --blue:#6CA7DE;
+    --green:#58B77E;
+    --stamp-rot:-2.5deg;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scrollbar-color:var(--line) var(--ink)}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Barlow Semi Condensed',system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.4;
+    min-height:100vh;
+  }
+  a{color:inherit}
+  button{font:inherit;cursor:pointer;color:inherit}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+
+  /* ---------- masthead ---------- */
+  header{
+    border-top:4px solid var(--red);
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(232,64,42,.14) 1px, transparent 1.6px) 0 0/14px 14px,
+      linear-gradient(180deg,#181B27,var(--ink));
+  }
+  .head-inner{
+    max-width:780px;margin:0 auto;padding:18px 16px 14px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  }
+  h1{
+    font-family:'Anton',Impact,sans-serif;
+    font-size:clamp(28px,7vw,44px);
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    line-height:.95;
+  }
+  h1 .thin{color:var(--red)}
+  .tagline{color:var(--muted);font-size:13px;margin-top:6px;letter-spacing:.04em;text-transform:uppercase}
+
+  .live-block{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .live-pill{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .dot.on{animation:pulse 1.6s ease-in-out infinite}
+  #syncBtn{
+    background:var(--red);border:none;color:#fff;
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px;
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:9px 16px;border-radius:3px;
+    transition:transform .12s ease, background .12s ease;
+  }
+  #syncBtn:hover{background:#f2543f}
+  #syncBtn:active{transform:translateY(1px)}
+  #syncBtn:disabled{background:var(--panel2);color:var(--muted);cursor:wait}
+  #syncBtn:focus-visible,.chip:focus-visible,a:focus-visible,#search:focus-visible,
+  .tab:focus-visible,.brief-btn:focus-visible,.more-link:focus-visible{
+    outline:2px solid var(--gold);outline-offset:2px;
+  }
+
+  .sync-bar{border-bottom:1px solid var(--line);background:var(--panel)}
+  .sync-bar-inner{
+    max-width:780px;margin:0 auto;padding:8px 16px;
+    display:flex;gap:18px;flex-wrap:wrap;
+    font-size:12px;color:var(--muted);letter-spacing:.04em;
+  }
+  .sync-bar-inner b{color:var(--paper);font-weight:600}
+
+  /* ---------- view tabs ---------- */
+  .tabs{border-bottom:1px solid var(--line)}
+  .tabs-inner{max-width:780px;margin:0 auto;padding:0 16px;display:flex;gap:4px}
+  .tab{
+    background:none;border:none;border-bottom:3px solid transparent;
+    font-family:'Anton',Impact,sans-serif;font-size:15px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);
+    padding:12px 14px 9px;
+  }
+  .tab:hover{color:var(--paper)}
+  .tab[aria-selected="true"]{color:var(--paper);border-bottom-color:var(--red)}
+
+  main{max-width:780px;margin:0 auto;padding:0 16px 60px}
+
+  /* ---------- release countdown strip ---------- */
+  .releases{display:flex;gap:10px;overflow-x:auto;padding:16px 0 6px;scrollbar-width:thin}
+  .rel-card{
+    flex:0 0 auto;min-width:150px;
+    background:var(--panel);border:1px solid var(--line);border-radius:6px;
+    padding:10px 14px 12px;
+  }
+  .rel-name{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .rel-days{font-family:'Anton',Impact,sans-serif;font-size:34px;line-height:1.1;margin-top:2px}
+  .rel-days.out{color:var(--green);font-size:24px;padding:5px 0}
+  .rel-date{font-size:11px;color:var(--muted);margin-top:2px}
+  .rel-note{color:var(--gold)}
+
+  /* ---------- filters ---------- */
+  .filters{padding:12px 0 4px;border-top:1px solid var(--line)}
+  .filter-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:8px 0 6px}
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:5px 13px;font-size:13px;font-weight:600;color:var(--muted);
+    transition:border-color .12s, color .12s;
+  }
+  .chip:hover{border-color:var(--muted);color:var(--paper)}
+  .chip[aria-pressed="true"]{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+  .chip .n{font-family:'IBM Plex Mono',monospace;font-size:11px;opacity:.65;margin-left:4px}
+  #search{
+    width:100%;margin-top:12px;
+    background:var(--panel);border:1px solid var(--line);border-radius:4px;
+    color:var(--paper);padding:9px 12px;
+    font-family:'IBM Plex Mono',monospace;font-size:13px;
+  }
+  #search::placeholder{color:var(--muted)}
+  .feed-meta{font-size:12px;color:var(--muted);margin:14px 0 4px;letter-spacing:.04em}
+
+  /* ---------- feed cards ---------- */
+  .feed{display:flex;flex-direction:column;gap:12px;padding-top:8px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:6px;
+    padding:14px 16px 13px;position:relative;
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card.fresh{animation:riseIn .35s ease both}
+  .card-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .stamp{
+    font-family:'Anton',Impact,sans-serif;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;padding:3px 9px;border-radius:2px;
+    border:2px solid currentColor;box-shadow:inset 0 0 0 1px var(--ink);
+    transform:rotate(var(--stamp-rot));
+  }
+  .stamp.sm{font-size:9px;padding:1px 5px;letter-spacing:.12em;border-width:1px;box-shadow:none}
+  .stamp.leak{color:var(--red)}
+  .stamp.rumor{color:var(--gold)}
+  .stamp.theory{color:var(--blue)}
+  .stamp.news{color:var(--green)}
+  .src{font-size:11px;color:var(--muted);letter-spacing:.03em}
+  .src b{color:var(--paper);font-weight:600}
+  .headline{font-size:17px;font-weight:600;line-height:1.32}
+  .headline a{text-decoration:none;border-bottom:1px solid transparent}
+  .headline a:hover{border-bottom-color:var(--red);color:#fff}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;
+    color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:2px 7px;
+    text-transform:uppercase;background:var(--ink);
+  }
+  .tag.movie{color:var(--paper);border-color:#4a5068}
+
+  /* ---------- dossier panels ---------- */
+  .dossiers{display:flex;flex-direction:column;gap:18px;padding-top:16px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .panel-head{
+    padding:16px 18px 12px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#20242f,var(--panel));
+  }
+  .panel-title-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .panel-title{font-family:'Anton',Impact,sans-serif;font-size:24px;letter-spacing:.03em;text-transform:uppercase}
+  .panel-count{font-size:12px;color:var(--muted)}
+  .panel-count b{color:var(--paper)}
+  .on-record{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}
+  .on-record .lbl{color:var(--green);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;margin-right:6px}
+  .panel-body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:16px}
+  .sec-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+
+  .char-row{display:flex;flex-wrap:wrap;gap:7px}
+  .char{
+    display:inline-flex;align-items:center;gap:6px;
+    background:var(--ink);border:1px solid var(--line);border-radius:4px;
+    padding:4px 9px;font-size:13px;font-weight:600;
+  }
+  .char .n{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--gold)}
+
+  .bucket{border-left:2px solid var(--line);padding-left:12px;margin-bottom:4px}
+  .bucket-title{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--paper);margin-bottom:6px}
+  .b-item{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:14px;line-height:1.35}
+  .b-item a{text-decoration:none;color:var(--paper)}
+  .b-item a:hover{color:#fff;border-bottom:1px solid var(--red)}
+  .b-time{font-size:10px;color:var(--muted);white-space:nowrap}
+  .more-link{
+    background:none;border:none;color:var(--gold);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.04em;
+    padding:4px 0;text-align:left;
+  }
+  .more-link:hover{text-decoration:underline}
+
+  .whispers{display:flex;flex-wrap:wrap;gap:6px}
+  .whisper{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;
+    color:var(--blue);border:1px dashed #3a4763;border-radius:3px;padding:2px 8px;
+  }
+  .whisper .n{opacity:.6}
+
+  /* ---------- AI briefing ---------- */
+  .brief-zone{border-top:1px dashed var(--line);padding-top:14px}
+  .brief-btn{
+    background:var(--panel2);border:1px solid var(--gold);color:var(--gold);
+    font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;
+    letter-spacing:.1em;text-transform:uppercase;
+    padding:9px 16px;border-radius:3px;
+  }
+  .brief-btn:hover{background:#2b3044}
+  .brief-btn:disabled{opacity:.5;cursor:wait}
+  .brief{margin-top:12px;display:flex;flex-direction:column;gap:14px}
+  .brief-meta{font-size:11px;color:var(--muted)}
+  .brief-sec-title{
+    font-family:'Anton',Impact,sans-serif;font-size:13px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold);margin-bottom:6px;
+  }
+  .b-char{padding:4px 0;font-size:14px;line-height:1.4}
+  .b-char b{color:#fff}
+  .b-char .note{color:var(--muted)}
+  .thread{background:var(--ink);border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin-bottom:8px}
+  .thread-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+  .thread-title{font-weight:700;font-size:14px}
+  .conf{
+    font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;
+    text-transform:uppercase;padding:2px 7px;border-radius:2px;border:1px solid currentColor;
+  }
+  .conf.strong{color:var(--green)}
+  .conf.moderate{color:var(--gold)}
+  .conf.thin{color:var(--muted)}
+  .thread-sum{font-size:13.5px;color:var(--paper);line-height:1.45}
+  .hint-item{font-size:14px;line-height:1.5;padding:2px 0}
+  .hint-item::before{content:"» ";color:var(--blue)}
+  .bottom-line{
+    border-left:3px solid var(--red);padding:8px 12px;background:var(--ink);
+    font-size:14.5px;font-weight:600;line-height:1.45;border-radius:0 4px 4px 0;
+  }
+  .brief-err{
+    border:1px dashed var(--red);border-radius:5px;padding:12px 14px;
+    font-size:13px;color:var(--muted);line-height:1.55;margin-top:12px;
+  }
+  .brief-err b{color:var(--red)}
+  .brief-err code{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:12px}
+  .key-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .key-row input{
+    flex:1;min-width:220px;background:var(--ink);border:1px solid var(--line);
+    border-radius:3px;color:var(--paper);padding:8px 10px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;
+  }
+  .key-row input::placeholder{color:var(--muted)}
+  .key-row input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .key-note{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+  /* ---------- teaser & trailer timeline ---------- */
+  .mk-row{display:flex;gap:10px;padding:5px 0;align-items:baseline;flex-wrap:wrap}
+  .mk-date{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--paper);min-width:96px}
+  .mk-date.future{color:var(--gold)}
+  .mk-label{font-weight:700;font-size:14px}
+  .mk-status{
+    font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;
+    text-transform:uppercase;padding:2px 7px;border-radius:2px;border:1px solid currentColor;
+  }
+  .mk-status.released{color:var(--green)}
+  .mk-status.expected{color:var(--gold)}
+  .mk-note{font-size:12px;color:var(--muted);line-height:1.4}
+  .mk-label a{color:var(--paper);text-decoration:none;border-bottom:1px solid var(--line)}
+  .mk-label a:hover{color:#fff;border-bottom-color:var(--red)}
+  .mk-label a::before{content:"▶ ";font-size:10px;color:var(--red)}
+
+  /* ---------- dossier memory ---------- */
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .ghost-btn{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;padding:8px 12px;border-radius:3px;
+  }
+  .ghost-btn:hover{border-color:var(--red);color:var(--red)}
+  .ghost-btn:focus-visible,details.ver summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  details.ver{border:1px solid var(--line);border-radius:5px;background:var(--ink);margin-bottom:8px}
+  details.ver summary{
+    cursor:pointer;padding:9px 12px;font-size:11px;color:var(--paper);
+    letter-spacing:.04em;list-style:none;
+  }
+  details.ver summary::-webkit-details-marker{display:none}
+  details.ver summary::before{content:"▸ ";color:var(--gold)}
+  details.ver[open] summary::before{content:"▾ "}
+  .ver-body{padding:2px 12px 12px;border-top:1px dashed var(--line)}
+
+  /* ---------- watermark ---------- */
+  .watermark{
+    position:fixed;bottom:10px;right:10px;z-index:50;
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;
+    color:var(--muted);background:rgba(20,22,31,.88);border:1px solid var(--line);
+    border-radius:3px;padding:3px 8px;pointer-events:none;
+  }
+
+  /* ---------- states ---------- */
+  .state{
+    border:1px dashed var(--line);border-radius:6px;padding:28px 20px;text-align:center;
+    color:var(--muted);font-size:14px;margin-top:10px;
+  }
+  .state b{color:var(--paper)}
+  .state .hint{font-size:12px;margin-top:10px;line-height:1.5}
+
+  /* ---------- footer / source health ---------- */
+  footer{border-top:1px solid var(--line);margin-top:34px;padding-top:16px}
+  .health{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+  .health-row{display:flex;align-items:center;gap:8px}
+  .h-dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:0 0 auto}
+  .h-dot.ok{background:var(--green)}
+  .h-dot.fail{background:var(--red)}
+  .h-dot.stale{background:var(--gold)}
+  .credit{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.6}
+  .credit em{color:var(--gold);font-style:normal}
+
+  @media (prefers-reduced-motion: reduce){
+    .dot.on{animation:none}
+    .card.fresh{animation:none}
+    *{transition:none !important}
+  }
+  @media (max-width:480px){
+    .head-inner{align-items:flex-start;flex-direction:column}
+    .live-block{flex-direction:row;align-items:center;width:100%;justify-content:space-between}
+  }
+</style>
+</head>
+<body>
+
+<div class="watermark" aria-hidden="true">Made by @saviogm92</div>
+
+<header>
+  <div class="head-inner">
+    <div>
+      <h1>The Spoiler <span class="thin">Wire</span></h1>
+      <div class="tagline">Leaks · Rumors · Theories — Upcoming Marvel Movies</div>
+    </div>
+    <div class="live-block">
+      <div class="live-pill mono"><span class="dot" id="liveDot"></span><span id="liveLabel">STANDBY</span></div>
+      <button id="syncBtn" type="button">Sync now</button>
+    </div>
+  </div>
+</header>
+
+<div class="sync-bar">
+  <div class="sync-bar-inner mono" aria-live="polite">
+    <span>LAST SYNC <b id="lastSync">—</b></span>
+    <span>NEXT AUTO-SYNC <b id="nextSync">—</b></span>
+    <span>CYCLE <b>60 MIN</b></span>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Views">
+  <div class="tabs-inner">
+    <button class="tab" id="tabWire" type="button" aria-selected="true">Wire</button>
+    <button class="tab" id="tabDoss" type="button" aria-selected="false">Dossiers</button>
+  </div>
+</nav>
+
+<main>
+  <section class="releases" id="releases" aria-label="Upcoming release countdowns"></section>
+
+  <div id="viewWire">
+    <section class="filters" aria-label="Feed filters">
+      <div class="filter-label">Movie</div>
+      <div class="chip-row" id="movieChips"></div>
+      <div class="filter-label">Classification</div>
+      <div class="chip-row" id="typeChips"></div>
+      <input id="search" type="search" placeholder="Search headlines… (e.g. doom, trailer, cast)" aria-label="Search headlines">
+    </section>
+    <div class="feed-meta mono" id="feedMeta"></div>
+    <section class="feed" id="feed" aria-live="polite"></section>
+  </div>
+
+  <div id="viewDoss" hidden>
+    <section class="dossiers" id="dossiers" aria-live="polite"></section>
+  </div>
+
+  <footer>
+    <div class="filter-label">Source health</div>
+    <div class="health" id="health"></div>
+    <p class="credit">
+      Made by @saviogm92 ·
+      Feeds pulled client-side from Reddit RSS and outlet feeds via rss2json.com — no backend, no keys.
+      AI briefings call the Anthropic API — via your own proxy worker on public deploys, a session key you paste, or keyless inside claude.ai. No key is ever stored in this file. Dossier memory lives on this device only.
+      <em>Everything stamped LEAK, RUMOR or THEORY is unverified fan chatter until Marvel says otherwise.</em>
+      Headlines link out to the original source.
+    </p>
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+/* ================= CONFIG ================= */
+
+const CONFIG = {
+  /* ── AI briefing backends, tried in this order ──────────────────────────
+     1) RECOMMENDED FOR GITHUB PAGES: a proxy you control (claude-proxy-worker.js
+        in this repo). Your API key lives in the worker as a secret — it never
+        appears in this file, the repo, or the browser. */
+  briefingProxyUrl: "",   // e.g. "https://spoiler-wire.yourname.workers.dev"
+
+  /* 2) LOCAL USE ONLY. NEVER commit or deploy this file with a key filled in:
+        anything pushed to GitHub is scraped by bots within minutes and the
+        key will be stolen, abused and revoked. */
+  anthropicApiKey: "",
+
+  /* 3) If neither is set, the page shows a session-key field (kept in memory
+        for the tab only) and also works keyless inside claude.ai artifacts. */
+  briefingModel: "claude-sonnet-4-6"
+};
+
+const REFRESH_MS = 60 * 60 * 1000;           // hourly cycle
+const FETCH_TIMEOUT_MS = 12000;
+const AI_TIMEOUT_MS = 60000;      // briefings can take a while to generate
+const MAX_ITEMS = 80;
+const BRIDGE = "https://api.rss2json.com/v1/api.json?rss_url=";
+
+const SOURCES = [
+  { id:"mss-new", label:"r/MarvelStudiosSpoilers", kind:"reddit",
+    feed:"https://www.reddit.com/r/MarvelStudiosSpoilers/new/.rss" },
+  { id:"mss-top", label:"r/MarvelStudiosSpoilers · top today", kind:"reddit",
+    feed:"https://www.reddit.com/r/MarvelStudiosSpoilers/top/.rss?t=day" },
+  { id:"ms-new", label:"r/marvelstudios", kind:"reddit",
+    feed:"https://www.reddit.com/r/marvelstudios/new/.rss" },
+  { id:"sr",  label:"ScreenRant",      kind:"news", filter:true, feed:"https://screenrant.com/feed/" },
+  { id:"cbm", label:"ComicBookMovie",  kind:"news", filter:true, feed:"https://www.comicbookmovie.com/rss/" },
+  { id:"cbr", label:"CBR",             kind:"news", filter:true, feed:"https://www.cbr.com/feed/" },
+  { id:"td",  label:"The Direct",      kind:"news", filter:true, feed:"https://thedirect.com/rss/" }
+];
+
+// Slate as of mid-2026. X-Men date is trade-reported, not officially locked.
+// marketing[]: when = confirmed date · window = expected timeframe, clearly flagged.
+const MOVIES = [
+  { id:"bnd",  name:"Spider-Man: Brand New Day", short:"Brand New Day", date:"2026-07-31",
+    re:/brand new day|spider[\s-]?man|peter parker|tom holland/i,
+    onRecord:"Destin Daniel Cretton directs. Holland, Zendaya, Batalon return; Bernthal (Punisher), Ruffalo (Hulk), Mando (Scorpion), Sadie Sink and Tramell Tillman join.",
+    marketing:[
+      { label:"Suit-reveal teaser", when:"2025-08-01", status:"released",
+        note:"nine-second Spider-Man Day costume reveal" },
+      { label:"Trailer 1", when:"2026-03-18", status:"released",
+        url:"https://www.youtube.com/watch?v=8TZMtslA3UY",
+        note:"24h fan clip rollout, then the Empire State reveal — 718M views in a day, biggest trailer ever" },
+      { label:"Trailer 2", when:"2026-06-17", status:"released",
+        url:"https://www.youtube.com/watch?v=3gAlCLVpePk",
+        note:"global fan event drop — the Hulk fight footage" },
+      { label:"TV spots & clips", window:"through July 2026", status:"expected",
+        note:"standard release run-up; premiere late July" }
+    ] },
+  { id:"doom", name:"Avengers: Doomsday", short:"Doomsday", date:"2026-12-18",
+    re:/doomsday|doctor doom|dr\.?\s?doom|von doom/i,
+    onRecord:"Russo Brothers direct. Robert Downey Jr. is Doctor Doom. Announced ensemble spans Avengers, Fantastic Four, Wakanda, Thunderbolts and X-Men legacy cast.",
+    marketing:[
+      { label:"Teaser 1 — Steve Rogers", when:"2025-12-23", status:"released",
+        url:"https://www.youtube.com/watch?v=UiMg566PREA",
+        note:"first of four weekly teasers that ran in theaters with Avatar: Fire and Ash" },
+      { label:"Teaser 2 — Thor", when:"2025-12-30", status:"released",
+        url:"https://www.youtube.com/watch?v=1clWprLC5Ak" },
+      { label:"Teaser 3 — X-Men", when:"2026-01-06", status:"released",
+        url:"https://www.youtube.com/watch?v=kH1XlwHQv9o",
+        note:"Xavier, Magneto and Cyclops at the ruined mansion" },
+      { label:"Teaser 4 — Wakanda & FF", when:"2026-01-13", status:"released",
+        url:"https://www.youtube.com/watch?v=399Ez7WHK5s",
+        note:"plus the first poster" },
+      { label:"CinemaCon trailer", window:"Apr 2026", status:"released",
+        note:"screened to attendees only — still not online" },
+      { label:"Full trailer", window:"SDCC · late July 2026", status:"expected",
+        note:"rumored to launch the press cycle; banners already up in San Diego" }
+    ] },
+  { id:"sw",   name:"Avengers: Secret Wars", short:"Secret Wars", date:"2027-12-17",
+    re:/secret wars/i,
+    onRecord:"Russo Brothers direct, Stephen McFeely writes. Closes the Multiverse Saga; Downey's Doom is the throughline. Filming targeted for mid-2026.",
+    marketing:[
+      { label:"First teaser", window:"~Dec 2026?", status:"expected",
+        note:"pure projection — Doomsday's campaign started exactly a year out" }
+    ] },
+  { id:"xmen", name:"X-Men", short:"X-Men", date:"2028-05-05", dateNote:"reported",
+    re:/x[\s-]?men|mutant/i,
+    onRecord:"First film of the post-Secret Wars era; release window reported by trades, cast unannounced.",
+    marketing:[
+      { label:"First footage", window:"2027 at the earliest", status:"expected",
+        note:"projected — nothing shot yet" }
+    ] },
+  { id:"dev",  name:"In Development", short:"In dev", date:null,
+    re:/\bblade\b|shang[\s-]?chi|black panther|miles morales|spider-?woman|\bnova\b/i,
+    onRecord:"Blade, Shang-Chi 2 and Black Panther 3 remain in development without confirmed dates." }
+];
+
+const MCU_RE = /marvel|mcu\b|avengers|spider[\s-]?man|doomsday|secret wars|x[\s-]?men|fantastic four|shang[\s-]?chi|black panther|\bblade\b|kevin feige|doctor doom|tom holland|russo brothers|wakanda|thunderbolts|daredevil/i;
+
+const TYPES = [
+  { id:"leak",   label:"Leaks"    },
+  { id:"rumor",  label:"Rumors"   },
+  { id:"theory", label:"Theories" },
+  { id:"news",   label:"News"     }
+];
+
+/* Character radar — detection vocabulary. A name only appears on a panel
+   when the wire actually mentions it, so gaps degrade gracefully. */
+const CHARACTERS = [
+  { name:"Doctor Doom",        re:/doctor doom|dr\.?\s?doom|von doom|victor von/i },
+  { name:"Spider-Man",         re:/spider[\s-]?man|peter parker|tom holland/i },
+  { name:"MJ",                 re:/\bmj\b|michelle jones|zendaya/i },
+  { name:"Punisher",           re:/punisher|frank castle|bernthal/i },
+  { name:"Hulk",               re:/\bhulk\b|bruce banner|ruffalo/i },
+  { name:"Scorpion",           re:/scorpion|mac gargan|\bgargan\b/i },
+  { name:"Ned",                re:/ned leeds|batalon/i },
+  { name:"Sadie Sink (role TBA)", re:/sadie sink/i },
+  { name:"Boomerang",          re:/boomerang/i },
+  { name:"Green Goblin",       re:/green goblin|norman osborn|dafoe/i },
+  { name:"Venom",              re:/\bvenom\b/i },
+  { name:"Miles Morales",      re:/miles morales/i },
+  { name:"Tobey Maguire",      re:/tobey|maguire/i },
+  { name:"Andrew Garfield",    re:/andrew garfield/i },
+  { name:"Mister Fantastic",   re:/mister fantastic|reed richards|pedro pascal/i },
+  { name:"Invisible Woman",    re:/invisible woman|sue storm|vanessa kirby/i },
+  { name:"Human Torch",        re:/human torch|johnny storm|joseph quinn/i },
+  { name:"The Thing",          re:/the thing\b|ben grimm|moss-bachrach/i },
+  { name:"Franklin Richards",  re:/franklin richards|\bfranklin\b/i },
+  { name:"Galactus",           re:/galactus/i },
+  { name:"Silver Surfer",      re:/silver surfer|shalla-bal/i },
+  { name:"Captain America",    re:/captain america|sam wilson|mackie/i },
+  { name:"Bucky",              re:/\bbucky\b|winter soldier|sebastian stan/i },
+  { name:"Thor",               re:/\bthor\b|hemsworth/i },
+  { name:"Loki",               re:/\bloki\b|hiddleston/i },
+  { name:"Ant-Man",            re:/ant-?man|scott lang|paul rudd/i },
+  { name:"Shuri",              re:/\bshuri\b|letitia wright/i },
+  { name:"Shang-Chi",          re:/shang[\s-]?chi|simu liu/i },
+  { name:"Yelena",             re:/yelena|florence pugh/i },
+  { name:"Sentry / Void",      re:/\bsentry\b|lewis pullman|\bthe void\b/i },
+  { name:"Red Guardian",       re:/red guardian|david harbour/i },
+  { name:"US Agent",           re:/us agent|john walker|wyatt russell/i },
+  { name:"Scarlet Witch",      re:/scarlet witch|\bwanda\b|elizabeth olsen/i },
+  { name:"Doctor Strange",     re:/doctor strange|cumberbatch/i },
+  { name:"Wolverine",          re:/wolverine|hugh jackman|\blogan\b/i },
+  { name:"Deadpool",           re:/deadpool|ryan reynolds|wade wilson/i },
+  { name:"Professor X",        re:/professor x|charles xavier|patrick stewart/i },
+  { name:"Magneto",            re:/magneto|mckellen|fassbender/i },
+  { name:"Cyclops",            re:/cyclops|james marsden/i },
+  { name:"Beast",              re:/\bbeast\b|kelsey grammer/i },
+  { name:"Mystique",           re:/mystique|rebecca romijn/i },
+  { name:"Nightcrawler",       re:/nightcrawler|alan cumming/i },
+  { name:"Gambit",             re:/gambit|channing tatum/i },
+  { name:"Storm",              re:/(?<!sue )(?<!johnny )\bstorm\b/i },
+  { name:"Jean Grey",          re:/jean grey|phoenix\b/i },
+  { name:"Ghost Rider",        re:/ghost rider/i },
+  { name:"Mephisto",           re:/mephisto/i },
+  { name:"Kang",               re:/\bkang\b/i },
+  { name:"Blade",              re:/\bblade\b|mahershala/i }
+];
+
+/* Topical buckets inside each dossier. First match wins; order = specificity. */
+const BUCKETS = [
+  { id:"prod", label:"Set & production",
+    re:/set (photo|video|pic)|filming|production|wrap(ped)?|reshoot|on set|behind the scenes|bts\b/i },
+  { id:"mktg", label:"Marketing & footage",
+    re:/trailer|teaser|poster|tv spot|footage|promo|clip\b|first look|merch/i },
+  { id:"plot", label:"Plot & story",
+    re:/plot|story|villain|ending|synopsis|script|scene|\barc\b|spoiler|twist/i },
+  { id:"cast", label:"Casting & characters",
+    re:/cast|joins|role|return(s|ing)?|cameo|character|actor|play(s|ing)\b/i },
+  { id:"wire", label:"General wire", re:null }
+];
+
+const STOPWORDS = new Set(("a,an,the,and,or,for,with,from,this,that,will,has,have,had,are,was,were,new,its,his,her,hers,they,them,their,there,here,what,when,who,whom,how,why,about,into,after,before,more,most,than,just,been,being,can,could,would,should,not,but,all,you,your,our,out,over,under,off,on,in,of,to,is,it,at,as,by,we,he,she,via,says,said,gets,get,got,one,two,also,per,amp,like,still,much,every,some,upcoming,report,reports,update," +
+"marvel,mcu,studios,movie,movies,film,films,disney,sony,spider,man,spiderman,brand,day,avengers,doomsday,secret,wars,men,xmen").split(","));
+
+/* ================= STATE ================= */
+
+const state = { movie:"all", type:"all", q:"", view:"wire" };
+const sourceHealth = {};
+const cacheBySource = {};
+let dossierMemory = {};    // movieId -> { versions:[...], seenKeys:[...] } — persisted via store
+const dossierErrors = {};  // movieId -> transient error string (never persisted)
+let items = [];
+let nextRefreshAt = null;
+let syncing = false;
+let firstPaintDone = false;
+let sessionKey = "";       // pasted at runtime; lives in this variable only
+
+/* ================= UTILITIES ================= */
+
+const $ = sel => document.querySelector(sel);
+const decoderTA = document.createElement("textarea");
+function decodeEntities(s){ decoderTA.innerHTML = s || ""; return decoderTA.value; }
+
+const stripDiv = document.createElement("div");
+function stripHtml(s){
+  stripDiv.innerHTML = s || "";
+  return (stripDiv.textContent || "")
+    .replace(/submitted by\s+\/u\/\S+.*$/i, "")
+    .replace(/\[link\]|\[comments\]/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parseUTC(pubDate){
+  if(!pubDate) return null;
+  const d = new Date(String(pubDate).replace(" ", "T") + "Z");
+  return isNaN(d) ? null : d;
+}
+
+function relTime(d){
+  if(!d) return "—";
+  const s = Math.max(0, (Date.now() - d.getTime()) / 1000);
+  if(s < 90) return "just now";
+  if(s < 3600) return Math.round(s/60) + "m ago";
+  if(s < 86400) return Math.round(s/3600) + "h ago";
+  const days = Math.round(s/86400);
+  return days <= 7 ? days + "d ago"
+       : d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+}
+
+function hhmm(d){ return d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}); }
+
+function normTitle(t){
+  return t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().slice(0,120);
+}
+
+function detectType(title, kind){
+  const t = title.toLowerCase();
+  if(/\btheor(y|ies)|what if\b|my take|prediction|predicts?\b|speculat|could this|explained\??$/i.test(t)) return "theory";
+  if(/\bleak(ed|s)?\b|set (photo|video|pic|footage)|bts\b|spoiler(s)? for|footage descri|plot detail/i.test(t)) return "leak";
+  if(/\brumou?r|reportedly|allegedly|insider|scoop|claims?\b|hearing that|sources? say|in talks|eyed for|on x:/i.test(t)) return "rumor";
+  if(/official|trailer|teaser|poster|confirmed|announce|release date|first look|revealed|joins? the cast|cast(s|ing)?\b|box office|review\b/i.test(t)) return "news";
+  return kind === "reddit" ? "rumor" : "news";
+}
+
+function tagMovies(blob){
+  const tags = [];
+  for(const m of MOVIES){ if(m.re.test(blob)) tags.push(m.id); }
+  return tags;
+}
+
+function tagCharacters(blob){
+  const found = [];
+  for(const c of CHARACTERS){ if(c.re.test(blob)) found.push(c.name); }
+  return found;
+}
+
+/* ================= FETCH LAYER ================= */
+
+function fetchWithTimeout(url, opts, timeoutMs){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || FETCH_TIMEOUT_MS);
+  return fetch(url, Object.assign({ signal: ctrl.signal }, opts || {}))
+    .finally(() => clearTimeout(timer));
+}
+
+async function fetchSource(src){
+  const url = BRIDGE + encodeURIComponent(src.feed);
+  const res = await fetchWithTimeout(url);
+  if(!res.ok) throw new Error("HTTP " + res.status);
+  const data = await res.json();
+  if(data.status !== "ok" || !Array.isArray(data.items)) throw new Error("feed error");
+
+  return data.items.map(it => {
+    const title = decodeEntities(it.title || "").trim();
+    const desc = stripHtml(it.description || "").slice(0, 300);
+    const blob = (title + " " + desc);
+    return {
+      title,
+      desc,
+      link: it.link || "#",
+      date: parseUTC(it.pubDate),
+      sourceId: src.id,
+      sourceLabel: src.label,
+      kind: src.kind,
+      type: detectType(title, src.kind),
+      movies: tagMovies(blob),
+      chars: tagCharacters(blob)
+    };
+  }).filter(it =>
+    it.title &&
+    (!src.filter || MCU_RE.test(it.title + " " + it.desc))
+  );
+}
+
+async function syncAll(){
+  if(syncing) return;
+  syncing = true;
+  setLive("SYNCING", true);
+  const btn = $("#syncBtn");
+  btn.disabled = true; btn.textContent = "Syncing…";
+
+  const results = await Promise.allSettled(SOURCES.map(fetchSource));
+
+  results.forEach((r, i) => {
+    const src = SOURCES[i];
+    if(r.status === "fulfilled"){
+      cacheBySource[src.id] = r.value;
+      sourceHealth[src.id] = { status:"ok", count:r.value.length, when:new Date() };
+    } else {
+      const hadCache = (cacheBySource[src.id] || []).length > 0;
+      sourceHealth[src.id] = {
+        status: hadCache ? "stale" : "fail",
+        count: (cacheBySource[src.id] || []).length,
+        when: sourceHealth[src.id] ? sourceHealth[src.id].when : null
+      };
+    }
+  });
+
+  const seen = new Set();
+  items = Object.values(cacheBySource).flat()
+    .sort((a,b) => (b.date?.getTime()||0) - (a.date?.getTime()||0))
+    .filter(it => {
+      const k = normTitle(it.title);
+      if(seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, MAX_ITEMS);
+
+  const okCount = Object.values(sourceHealth).filter(h => h.status === "ok").length;
+  $("#lastSync").textContent = hhmm(new Date()) + (okCount === SOURCES.length ? "" : " (" + okCount + "/" + SOURCES.length + " ok)");
+
+  nextRefreshAt = Date.now() + REFRESH_MS;
+  syncing = false;
+  btn.disabled = false; btn.textContent = "Sync now";
+  setLive(okCount > 0 ? "LIVE" : "OFFLINE", okCount > 0);
+
+  render();
+  firstPaintDone = true;
+}
+
+function setLive(label, on){
+  $("#liveLabel").textContent = label;
+  $("#liveDot").classList.toggle("on", !!on);
+  $("#liveDot").style.background = on ? "var(--red)" : "var(--line)";
+  $("#liveDot").style.boxShadow = on ? "0 0 8px var(--red)" : "none";
+}
+
+/* ================= DOSSIER MEMORY (persistent) ================= */
+
+const MEM_KEY = "spoilerwire:dossiers:v1";
+const MAX_VERSIONS = 20;
+const MAX_NEW_PER_VERSION = 25;
+const MAX_SEEN_KEYS = 400;
+
+/* Storage adapter — tries, in order:
+   1. window.storage  (claude.ai artifact runtime, per-user)
+   2. localStorage    (GitHub Pages / local file — the usual case)
+   3. RAM only        (sandboxed previews: memory lasts for the session) */
+const store = {
+  mode: "memory",
+  async load(){
+    try{
+      if(typeof window !== "undefined" && window.storage && window.storage.get){
+        this.mode = "artifact";
+        try{
+          const r = await window.storage.get(MEM_KEY);
+          return r && r.value ? JSON.parse(r.value) : {};
+        }catch(e){ return {}; }             // key doesn't exist yet
+      }
+    }catch(e){}
+    try{
+      const raw = localStorage.getItem(MEM_KEY);
+      this.mode = "local";
+      return raw ? JSON.parse(raw) : {};
+    }catch(e){}
+    this.mode = "memory";
+    return {};
+  },
+  async save(obj){
+    try{
+      const s = JSON.stringify(obj);
+      if(this.mode === "artifact"){ await window.storage.set(MEM_KEY, s); return true; }
+      if(this.mode === "local"){ localStorage.setItem(MEM_KEY, s); return true; }
+    }catch(e){}
+    return false;
+  },
+  label(){
+    if(this.mode === "artifact") return "saved to your claude.ai artifact storage";
+    if(this.mode === "local") return "saved on this device";
+    return "session-only here — persists for real on GitHub Pages or a local file";
+  }
+};
+
+function movieMem(movieId){
+  if(!dossierMemory[movieId]) dossierMemory[movieId] = { versions: [], seenKeys: [] };
+  return dossierMemory[movieId];
+}
+
+function slimItem(it){
+  return {
+    t: it.title.slice(0, 180),
+    l: it.link,
+    y: it.type,
+    d: it.date ? it.date.toISOString() : null,
+    s: it.sourceLabel
+  };
+}
+
+function newItemsFor(movieId){
+  const mem = movieMem(movieId);
+  if(!mem.versions.length) return movieItems(movieId);
+  const seen = new Set(mem.seenKeys);
+  return movieItems(movieId).filter(it => !seen.has(normTitle(it.title)));
+}
+
+/* ================= AI DOSSIER GENERATION ================= */
+
+function itemLines(list){
+  return list.slice(0, 30).map((it, i) =>
+    (i+1) + ". [" + it.type.toUpperCase() + "] " + it.sourceLabel + ": " + it.title +
+    (it.desc ? " — " + it.desc.slice(0, 140) : "")
+  ).join("\n") || "(none)";
+}
+
+const JSON_SHAPE =
+  '{"characters":{"confirmed":[{"name":"","note":""}],"rumored":[{"name":"","note":""}]},' +
+  '"plot_threads":[{"title":"","summary":"","confidence":"strong|moderate|thin"}],' +
+  '"hints":[""],"changes":[""],"bottom_line":""}';
+
+const JSON_LIMITS =
+  "Limits: max 6 confirmed, max 6 rumored, max 4 plot_threads, max 4 hints, max 4 changes. " +
+  "Notes and summaries under 25 words each; bottom_line under 35 words. " +
+  "Respond with ONLY valid JSON, no markdown fences.";
+
+function freshPrompt(movie, list){
+  return "You are an entertainment intel analyst opening a LIVING dossier on the upcoming movie \"" +
+    movie.name + "\". Below are recent headlines and snippets from Reddit spoiler communities and film news outlets.\n\n" +
+    "<items>\n" + itemLines(list) + "\n</items>\n\n" +
+    "Synthesize them: where multiple items point at the same thing, connect them into one thread; " +
+    "note contradictions; treat scooper and Reddit claims as unverified.\n\n" +
+    "This is version 1, so \"changes\" should summarize the dossier's founding picture in up to 4 short bullets.\n" +
+    "JSON shape: " + JSON_SHAPE + "\n" + JSON_LIMITS +
+    "\nBase everything ONLY on the items above; if they are thin, say so in bottom_line.";
+}
+
+function updatePrompt(movie, prevEntry, freshItems){
+  return "You are an entertainment intel analyst maintaining a LIVING dossier on the upcoming movie \"" +
+    movie.name + "\". You wrote version " + prevEntry.v + " on " + String(prevEntry.at).slice(0,10) + ":\n\n" +
+    "<previous_dossier>\n" + JSON.stringify(prevEntry.data) + "\n</previous_dossier>\n\n" +
+    "New items on the wire since then:\n<new_items>\n" + itemLines(freshItems) + "\n</new_items>\n\n" +
+    "Produce version " + (prevEntry.v + 1) + ": MERGE previous knowledge with the new items. " +
+    "Carry forward threads that still matter, raising or lowering confidence as the new items warrant; " +
+    "integrate genuinely new intel; drop what is stale or debunked; connect new items to existing threads " +
+    "when they corroborate. If <new_items> is (none), refine and tighten the previous dossier instead.\n" +
+    "\"changes\" must list what is new or different versus version " + prevEntry.v + " (max 4 short bullets).\n" +
+    "JSON shape: " + JSON_SHAPE + "\n" + JSON_LIMITS;
+}
+
+function extractText(data){
+  return (data.content || [])
+    .filter(b => b.type === "text")
+    .map(b => b.text)
+    .join("\n");
+}
+
+async function callClaude(prompt){
+  const body = JSON.stringify({
+    model: CONFIG.briefingModel,
+    max_tokens: 1000,
+    messages: [{ role: "user", content: prompt }]
+  });
+
+  // Route 1: your own proxy — key stays server-side. Best for public deploys.
+  if(CONFIG.briefingProxyUrl){
+    const res = await fetchWithTimeout(CONFIG.briefingProxyUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body
+    }, AI_TIMEOUT_MS);
+    if(!res.ok) throw new Error("Proxy " + res.status);
+    return extractText(await res.json());
+  }
+
+  // Route 2: direct call with a key (local file) — or keyless (claude.ai artifact).
+  const key = CONFIG.anthropicApiKey || sessionKey;
+  const headers = { "Content-Type": "application/json" };
+  if(key){
+    headers["x-api-key"] = key;
+    headers["anthropic-version"] = "2023-06-01";
+    headers["anthropic-dangerous-direct-browser-access"] = "true";
+  }
+  const res = await fetchWithTimeout("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers,
+    body
+  }, AI_TIMEOUT_MS);
+  if(!res.ok) throw new Error("API " + res.status);
+  return extractText(await res.json());
+}
+
+async function generateDossier(movieId, btn){
+  const movie = MOVIES.find(m => m.id === movieId);
+  const mItems = movieItems(movieId);
+  const mem = movieMem(movieId);
+  const prev = mem.versions[mem.versions.length - 1] || null;
+  if(!mItems.length && !prev) return;
+
+  const fresh = newItemsFor(movieId);
+  btn.disabled = true;
+  btn.textContent = prev ? "Updating dossier…" : "Opening dossier…";
+  delete dossierErrors[movieId];
+
+  try{
+    const prompt = prev ? updatePrompt(movie, prev, fresh) : freshPrompt(movie, mItems);
+    const raw = await callClaude(prompt);
+    const clean = raw.replace(/```json|```/g, "").trim();
+    let data = null;
+    try{ data = JSON.parse(clean); }catch(e){}
+    if(!data) throw new Error("model reply was not valid JSON — try again");
+
+    mem.versions.push({
+      v: prev ? prev.v + 1 : 1,
+      at: new Date().toISOString(),
+      itemCount: mItems.length,
+      newItems: fresh.slice(0, MAX_NEW_PER_VERSION).map(slimItem),
+      data
+    });
+    if(mem.versions.length > MAX_VERSIONS) mem.versions = mem.versions.slice(-MAX_VERSIONS);
+    const seen = new Set(mem.seenKeys);
+    mItems.forEach(it => seen.add(normTitle(it.title)));
+    mem.seenKeys = Array.from(seen).slice(-MAX_SEEN_KEYS);
+    await store.save(dossierMemory);
+  }catch(err){
+    dossierErrors[movieId] = String(err.message || err);
+  }
+  renderDossiers();
+}
+
+/* ================= RENDER: SHARED ================= */
+
+function renderReleases(){
+  const wrap = $("#releases");
+  wrap.innerHTML = "";
+  const today = new Date(); today.setHours(0,0,0,0);
+  MOVIES.filter(m => m.date).forEach(m => {
+    const rel = new Date(m.date + "T00:00:00");
+    const days = Math.ceil((rel - today) / 86400000);
+    const card = document.createElement("div");
+    card.className = "rel-card";
+    const name = document.createElement("div");
+    name.className = "rel-name"; name.textContent = m.short;
+    const big = document.createElement("div");
+    if(days > 0){ big.className = "rel-days"; big.textContent = days + "d"; }
+    else { big.className = "rel-days out"; big.textContent = "OUT NOW"; }
+    const date = document.createElement("div");
+    date.className = "rel-date mono";
+    date.textContent = rel.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+    if(m.dateNote){
+      const n = document.createElement("span");
+      n.className = "rel-note"; n.textContent = " · " + m.dateNote;
+      date.appendChild(n);
+    }
+    card.append(name, big, date);
+    wrap.appendChild(card);
+  });
+}
+
+function stateBox(title, hint){
+  const box = document.createElement("div");
+  box.className = "state";
+  const b = document.createElement("b"); b.textContent = title;
+  box.appendChild(b);
+  if(hint){
+    const p = document.createElement("div");
+    p.className = "hint"; p.textContent = hint;
+    box.appendChild(p);
+  }
+  return box;
+}
+
+function renderHealth(){
+  const wrap = $("#health");
+  wrap.innerHTML = "";
+  SOURCES.forEach(src => {
+    const h = sourceHealth[src.id];
+    const row = document.createElement("div");
+    row.className = "health-row mono";
+    const dot = document.createElement("span");
+    dot.className = "h-dot " + (h ? h.status : "");
+    const label = document.createElement("span");
+    if(!h) label.textContent = src.label + " — waiting";
+    else if(h.status === "ok") label.textContent = src.label + " — " + h.count + " items";
+    else if(h.status === "stale") label.textContent = src.label + " — unreachable, showing " + h.count + " cached items";
+    else label.textContent = src.label + " — unreachable";
+    row.append(dot, label);
+    wrap.appendChild(row);
+  });
+}
+
+/* ================= RENDER: WIRE ================= */
+
+function chip(label, pressed, onClick, count){
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip";
+  b.setAttribute("aria-pressed", pressed ? "true" : "false");
+  b.textContent = label;
+  if(typeof count === "number"){
+    const n = document.createElement("span");
+    n.className = "n"; n.textContent = count;
+    b.appendChild(n);
+  }
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function counts(){
+  const byMovie = { all: items.length };
+  const byType = { all: items.length };
+  MOVIES.forEach(m => byMovie[m.id] = 0);
+  TYPES.forEach(t => byType[t.id] = 0);
+  items.forEach(it => {
+    it.movies.forEach(id => byMovie[id]++);
+    byType[it.type] = (byType[it.type] || 0) + 1;
+  });
+  return { byMovie, byType };
+}
+
+function renderChips(){
+  const { byMovie, byType } = counts();
+  const mWrap = $("#movieChips");
+  mWrap.innerHTML = "";
+  mWrap.appendChild(chip("All", state.movie === "all", () => { state.movie = "all"; renderWire(); }));
+  MOVIES.forEach(m => {
+    mWrap.appendChild(chip(m.short, state.movie === m.id,
+      () => { state.movie = (state.movie === m.id ? "all" : m.id); renderWire(); },
+      byMovie[m.id]));
+  });
+
+  const tWrap = $("#typeChips");
+  tWrap.innerHTML = "";
+  tWrap.appendChild(chip("All", state.type === "all", () => { state.type = "all"; renderWire(); }));
+  TYPES.forEach(t => {
+    tWrap.appendChild(chip(t.label, state.type === t.id,
+      () => { state.type = (state.type === t.id ? "all" : t.id); renderWire(); },
+      byType[t.id]));
+  });
+}
+
+function visibleItems(){
+  const q = state.q.trim().toLowerCase();
+  return items.filter(it =>
+    (state.movie === "all" || it.movies.includes(state.movie)) &&
+    (state.type === "all" || it.type === state.type) &&
+    (!q || it.title.toLowerCase().includes(q))
+  );
+}
+
+function renderFeed(){
+  const feed = $("#feed");
+  feed.innerHTML = "";
+  const vis = visibleItems();
+
+  $("#feedMeta").textContent = items.length
+    ? "SHOWING " + vis.length + " / " + items.length + " TRANSMISSIONS"
+    : "";
+
+  if(!items.length){
+    feed.appendChild(stateBox(
+      syncing ? "Tuning the wire…" : "No transmissions received.",
+      syncing ? "" :
+        "All sources failed to load. Check your connection, then press Sync now. " +
+        "If you're viewing this inside an app preview, its sandbox may block external requests — " +
+        "download the file and open it directly in your browser."
+    ));
+    return;
+  }
+  if(!vis.length){
+    feed.appendChild(stateBox("Nothing matches these filters.",
+      "Clear a filter or the search box — or wait for the next sync."));
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  vis.forEach(it => {
+    const card = document.createElement("article");
+    card.className = "card" + (firstPaintDone ? "" : " fresh");
+
+    const top = document.createElement("div");
+    top.className = "card-top";
+    const stamp = document.createElement("span");
+    stamp.className = "stamp " + it.type;
+    stamp.textContent = it.type;
+    const src = document.createElement("span");
+    src.className = "src mono";
+    const b = document.createElement("b"); b.textContent = it.sourceLabel;
+    src.append(b, document.createTextNode(" · " + relTime(it.date)));
+    top.append(stamp, src);
+
+    const h = document.createElement("h2");
+    h.className = "headline";
+    const a = document.createElement("a");
+    a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.textContent = it.title;
+    h.appendChild(a);
+
+    card.append(top, h);
+
+    if(it.movies.length){
+      const tags = document.createElement("div");
+      tags.className = "tags";
+      it.movies.forEach(id => {
+        const m = MOVIES.find(x => x.id === id);
+        const t = document.createElement("span");
+        t.className = "tag movie";
+        t.textContent = m ? m.short : id;
+        tags.appendChild(t);
+      });
+      card.appendChild(tags);
+    }
+    frag.appendChild(card);
+  });
+  feed.appendChild(frag);
+}
+
+function renderWire(){
+  renderChips();
+  renderFeed();
+}
+
+/* ================= RENDER: DOSSIERS ================= */
+
+function movieItems(movieId){
+  return items.filter(it => it.movies.includes(movieId));
+}
+
+function whisperTerms(mItems){
+  const freq = {};
+  mItems.forEach(it => {
+    it.title.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).forEach(w => {
+      if(w.length < 4 || STOPWORDS.has(w)) return;
+      freq[w] = (freq[w] || 0) + 1;
+    });
+  });
+  return Object.entries(freq)
+    .filter(([,n]) => n >= 2)
+    .sort((a,b) => b[1] - a[1])
+    .slice(0, 8);
+}
+
+function sectionLabel(text){
+  const d = document.createElement("div");
+  d.className = "sec-label"; d.textContent = text;
+  return d;
+}
+
+function gotoWire(movieId){
+  state.movie = movieId;
+  state.type = "all";
+  setView("wire");
+  $("#feed").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+
+function needsKeyEntry(){
+  return !CONFIG.briefingProxyUrl && !CONFIG.anthropicApiKey;
+}
+
+function keyRow(){
+  const box = document.createElement("div");
+  const row = document.createElement("div");
+  row.className = "key-row";
+  const input = document.createElement("input");
+  input.type = "password";
+  input.autocomplete = "off";
+  input.placeholder = sessionKey
+    ? "Session key set — paste to replace"
+    : "Paste Anthropic API key for this session (optional)";
+  input.setAttribute("aria-label", "Anthropic API key for this session");
+  input.addEventListener("input", e => { sessionKey = e.target.value.trim(); });
+  row.appendChild(input);
+  box.appendChild(row);
+  const note = document.createElement("div");
+  note.className = "key-note";
+  note.textContent = "Held in a variable for this tab only — never saved, only ever sent to api.anthropic.com. " +
+    "On a public deploy, use the proxy worker instead (see README) so no key ever touches the browser.";
+  box.appendChild(note);
+  return box;
+}
+
+function fmtStamp(iso){
+  const d = new Date(iso);
+  return isNaN(d) ? "" :
+    d.toLocaleDateString(undefined,{day:"numeric",month:"short"}) + " " + hhmm(d);
+}
+
+function renderDossierData(container, d){
+  const chars = d.characters || {};
+  const confirmed = Array.isArray(chars.confirmed) ? chars.confirmed : [];
+  const rumored = Array.isArray(chars.rumored) ? chars.rumored : [];
+
+  const charSec = (title, list) => {
+    const sec = document.createElement("div");
+    const t = document.createElement("div"); t.className = "brief-sec-title"; t.textContent = title;
+    sec.appendChild(t);
+    list.forEach(c => {
+      const row = document.createElement("div"); row.className = "b-char";
+      const b = document.createElement("b"); b.textContent = c.name || "";
+      row.appendChild(b);
+      if(c.note){
+        const n = document.createElement("span"); n.className = "note";
+        n.textContent = " — " + c.note;
+        row.appendChild(n);
+      }
+      sec.appendChild(row);
+    });
+    return sec;
+  };
+  if(confirmed.length) container.appendChild(charSec("Confirmed on the wire", confirmed));
+  if(rumored.length) container.appendChild(charSec("Rumored", rumored));
+
+  const threads = Array.isArray(d.plot_threads) ? d.plot_threads : [];
+  if(threads.length){
+    const sec = document.createElement("div");
+    const t = document.createElement("div"); t.className = "brief-sec-title"; t.textContent = "Plot threads";
+    sec.appendChild(t);
+    threads.forEach(th => {
+      const box = document.createElement("div"); box.className = "thread";
+      const top = document.createElement("div"); top.className = "thread-top";
+      const title = document.createElement("span"); title.className = "thread-title";
+      title.textContent = th.title || "";
+      top.appendChild(title);
+      const conf = String(th.confidence || "").toLowerCase();
+      if(["strong","moderate","thin"].includes(conf)){
+        const pip = document.createElement("span");
+        pip.className = "conf " + conf; pip.textContent = conf;
+        top.appendChild(pip);
+      }
+      box.appendChild(top);
+      if(th.summary){
+        const sum = document.createElement("div"); sum.className = "thread-sum";
+        sum.textContent = th.summary;
+        box.appendChild(sum);
+      }
+      sec.appendChild(box);
+    });
+    container.appendChild(sec);
+  }
+
+  const hints = Array.isArray(d.hints) ? d.hints : [];
+  if(hints.length){
+    const sec = document.createElement("div");
+    const t = document.createElement("div"); t.className = "brief-sec-title"; t.textContent = "Hints & clues";
+    sec.appendChild(t);
+    hints.forEach(hnt => {
+      const row = document.createElement("div"); row.className = "hint-item";
+      row.textContent = String(hnt);
+      sec.appendChild(row);
+    });
+    container.appendChild(sec);
+  }
+
+  if(d.bottom_line){
+    const bl = document.createElement("div"); bl.className = "bottom-line";
+    bl.textContent = d.bottom_line;
+    container.appendChild(bl);
+  }
+}
+
+function renderVersionTimeline(container, mem){
+  container.appendChild(sectionLabel("Memory — how this dossier evolved"));
+  [...mem.versions].reverse().forEach(ver => {
+    const det = document.createElement("details");
+    det.className = "ver";
+    const sum = document.createElement("summary");
+    sum.className = "mono";
+    sum.textContent = "v" + ver.v + " · " + fmtStamp(ver.at) +
+      " · fed by " + ver.newItems.length + " item" + (ver.newItems.length === 1 ? "" : "s");
+    det.appendChild(sum);
+
+    const body = document.createElement("div");
+    body.className = "ver-body";
+    const ch = (ver.data && Array.isArray(ver.data.changes)) ? ver.data.changes : [];
+    if(ch.length){
+      ch.forEach(c => {
+        const r = document.createElement("div"); r.className = "hint-item";
+        r.textContent = String(c);
+        body.appendChild(r);
+      });
+    } else if(ver.data && ver.data.bottom_line){
+      const r = document.createElement("div"); r.className = "thread-sum";
+      r.textContent = ver.data.bottom_line;
+      body.appendChild(r);
+    }
+    if(ver.newItems.length){
+      const fl = sectionLabel("Fed by these headlines");
+      fl.style.marginTop = "10px";
+      body.appendChild(fl);
+      ver.newItems.forEach(n => {
+        const row = document.createElement("div"); row.className = "b-item";
+        const st = document.createElement("span");
+        st.className = "stamp sm " + (n.y || "news"); st.textContent = n.y || "news";
+        const a = document.createElement("a");
+        a.href = n.l || "#"; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.textContent = n.t;
+        row.append(st, a);
+        body.appendChild(row);
+      });
+    }
+    det.appendChild(body);
+    container.appendChild(det);
+  });
+}
+
+function renderBriefingInto(zone, movieId, mItems){
+  zone.innerHTML = "";
+  zone.appendChild(sectionLabel("AI dossier — living memory"));
+
+  const mem = dossierMemory[movieId];
+  const latest = mem && mem.versions && mem.versions.length
+    ? mem.versions[mem.versions.length - 1] : null;
+  const freshCount = latest ? newItemsFor(movieId).length : mItems.length;
+
+  const btnRow = document.createElement("div");
+  btnRow.className = "btn-row";
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "brief-btn";
+  btn.textContent = latest
+    ? "Update dossier → v" + (latest.v + 1) +
+      (freshCount ? " (" + freshCount + " new)" : " (no new intel)")
+    : "Open dossier v1";
+  btn.disabled = !latest && mItems.length === 0;
+  btn.addEventListener("click", () => generateDossier(movieId, btn));
+  btnRow.appendChild(btn);
+
+  if(latest){
+    const clr = document.createElement("button");
+    clr.type = "button"; clr.className = "ghost-btn";
+    clr.textContent = "Clear memory";
+    clr.addEventListener("click", async () => {
+      if(clr.dataset.arm){
+        delete dossierMemory[movieId];
+        await store.save(dossierMemory);
+        renderDossiers();
+      } else {
+        clr.dataset.arm = "1";
+        clr.textContent = "Really clear? (tap again)";
+        setTimeout(() => { delete clr.dataset.arm; clr.textContent = "Clear memory"; }, 4000);
+      }
+    });
+    btnRow.appendChild(clr);
+  }
+  zone.appendChild(btnRow);
+
+  const memNote = document.createElement("div");
+  memNote.className = "brief-meta";
+  memNote.style.marginTop = "6px";
+  memNote.textContent = "Memory: " + store.label() + ".";
+  zone.appendChild(memNote);
+
+  if(dossierErrors[movieId]){
+    const err = document.createElement("div");
+    err.className = "brief-err";
+    const b = document.createElement("b"); b.textContent = "Dossier update failed. ";
+    err.appendChild(b);
+    err.appendChild(document.createTextNode(
+      dossierErrors[movieId] + " — Fix one of: set "));
+    const code = document.createElement("code"); code.textContent = "CONFIG.briefingProxyUrl";
+    err.appendChild(code);
+    err.appendChild(document.createTextNode(
+      " to your worker URL (recommended for GitHub Pages — see README), paste a session key below and retry, " +
+      "or open this inside a claude.ai artifact where calls are keyless. Never commit a key to the repo."));
+    zone.appendChild(err);
+    if(needsKeyEntry()) zone.appendChild(keyRow());
+  }
+
+  if(!latest){
+    const meta = document.createElement("div");
+    meta.className = "brief-meta";
+    meta.style.marginTop = "8px";
+    meta.textContent = mItems.length
+      ? "Opens a persistent dossier from the " + Math.min(mItems.length, 30) +
+        " items above. Every later update sends Claude only the NEW headlines plus the previous version, " +
+        "so the dossier grows and self-corrects instead of resetting."
+      : "No items on the wire for this movie yet — sync first.";
+    zone.appendChild(meta);
+    if(mItems.length && needsKeyEntry() && !dossierErrors[movieId]) zone.appendChild(keyRow());
+    return;
+  }
+
+  const wrap = document.createElement("div");
+  wrap.className = "brief";
+
+  const meta = document.createElement("div");
+  meta.className = "brief-meta mono";
+  meta.textContent = "DOSSIER v" + latest.v + " · " + fmtStamp(latest.at).toUpperCase() +
+    " · TRACKING " + latest.itemCount + " WIRE ITEMS · UNVERIFIED";
+  wrap.appendChild(meta);
+
+  const d = latest.data || {};
+  if(Array.isArray(d.changes) && d.changes.length){
+    const sec = document.createElement("div");
+    const t = document.createElement("div"); t.className = "brief-sec-title";
+    t.textContent = latest.v === 1 ? "Founding picture" : "What changed in v" + latest.v;
+    sec.appendChild(t);
+    d.changes.forEach(c => {
+      const r = document.createElement("div"); r.className = "hint-item";
+      r.textContent = String(c);
+      sec.appendChild(r);
+    });
+    wrap.appendChild(sec);
+  }
+
+  renderDossierData(wrap, d);
+  zone.appendChild(wrap);
+
+  const tl = document.createElement("div");
+  tl.className = "brief-zone";
+  renderVersionTimeline(tl, mem);
+  zone.appendChild(tl);
+}
+
+function renderDossiers(){
+  const wrap = $("#dossiers");
+  wrap.innerHTML = "";
+
+  if(!items.length){
+    wrap.appendChild(stateBox(
+      syncing ? "Tuning the wire…" : "No transmissions to file yet.",
+      "Dossiers are built from wire items — sync first."
+    ));
+    return;
+  }
+
+  MOVIES.forEach(movie => {
+    const mItems = movieItems(movie.id);
+    const panel = document.createElement("section");
+    panel.className = "panel";
+
+    /* head */
+    const head = document.createElement("div");
+    head.className = "panel-head";
+    const titleRow = document.createElement("div");
+    titleRow.className = "panel-title-row";
+    const title = document.createElement("h2");
+    title.className = "panel-title"; title.textContent = movie.name;
+    const count = document.createElement("span");
+    count.className = "panel-count mono";
+    if(movie.date){
+      const days = Math.ceil((new Date(movie.date + "T00:00:00") - new Date().setHours(0,0,0,0)) / 86400000);
+      count.append(document.createTextNode((days > 0 ? "T-" + days + "d · " : "OUT · ")));
+    }
+    const cb = document.createElement("b"); cb.textContent = mItems.length;
+    count.append(cb, document.createTextNode(" on the wire"));
+    titleRow.append(title, count);
+    head.appendChild(titleRow);
+    if(movie.onRecord){
+      const rec = document.createElement("p");
+      rec.className = "on-record";
+      const lbl = document.createElement("span");
+      lbl.className = "lbl"; lbl.textContent = "ON THE RECORD";
+      rec.append(lbl, document.createTextNode(movie.onRecord));
+      head.appendChild(rec);
+    }
+    panel.appendChild(head);
+
+    /* body */
+    const body = document.createElement("div");
+    body.className = "panel-body";
+
+    // teasers & trailers timeline
+    if(movie.marketing && movie.marketing.length){
+      const mk = document.createElement("div");
+      mk.appendChild(sectionLabel("Teasers & trailers — drop dates"));
+      movie.marketing.forEach(d => {
+        const row = document.createElement("div");
+        row.className = "mk-row";
+        const date = document.createElement("span");
+        date.className = "mk-date" + (d.status === "expected" ? " future" : "");
+        date.textContent = d.when
+          ? new Date(d.when + "T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})
+          : (d.window || "TBA");
+        const label = document.createElement("span");
+        label.className = "mk-label";
+        if(d.url){
+          const a = document.createElement("a");
+          a.href = d.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = d.label;
+          label.appendChild(a);
+        } else {
+          label.textContent = d.label;
+        }
+        const st = document.createElement("span");
+        st.className = "mk-status " + d.status; st.textContent = d.status;
+        row.append(date, label, st);
+        if(d.note){
+          const n = document.createElement("span");
+          n.className = "mk-note"; n.textContent = "— " + d.note;
+          row.appendChild(n);
+        }
+        mk.appendChild(row);
+      });
+      body.appendChild(mk);
+    }
+
+    // character radar
+    const charSec = document.createElement("div");
+    charSec.appendChild(sectionLabel("Character radar — mentions on the wire"));
+    const charCounts = {};
+    mItems.forEach(it => it.chars.forEach(c => charCounts[c] = (charCounts[c] || 0) + 1));
+    const topChars = Object.entries(charCounts).sort((a,b) => b[1] - a[1]).slice(0, 12);
+    if(topChars.length){
+      const row = document.createElement("div");
+      row.className = "char-row";
+      topChars.forEach(([name, n]) => {
+        const c = document.createElement("span"); c.className = "char";
+        c.appendChild(document.createTextNode(name));
+        const nn = document.createElement("span"); nn.className = "n"; nn.textContent = "×" + n;
+        c.appendChild(nn);
+        row.appendChild(c);
+      });
+      charSec.appendChild(row);
+    } else {
+      const empty = document.createElement("div");
+      empty.className = "brief-meta"; empty.textContent = "No character chatter yet.";
+      charSec.appendChild(empty);
+    }
+    body.appendChild(charSec);
+
+    // intel buckets
+    if(mItems.length){
+      const bucketed = {};
+      BUCKETS.forEach(b => bucketed[b.id] = []);
+      mItems.forEach(it => {
+        const b = BUCKETS.find(b => !b.re || b.re.test(it.title)) || BUCKETS[BUCKETS.length - 1];
+        bucketed[b.id].push(it);
+      });
+      const intelSec = document.createElement("div");
+      intelSec.appendChild(sectionLabel("Intel by topic"));
+      BUCKETS.forEach(b => {
+        const list = bucketed[b.id];
+        if(!list.length) return;
+        const box = document.createElement("div");
+        box.className = "bucket";
+        const bt = document.createElement("div");
+        bt.className = "bucket-title"; bt.textContent = b.label + " · " + list.length;
+        box.appendChild(bt);
+        list.slice(0, 5).forEach(it => {
+          const row = document.createElement("div"); row.className = "b-item";
+          const stamp = document.createElement("span");
+          stamp.className = "stamp sm " + it.type; stamp.textContent = it.type;
+          const a = document.createElement("a");
+          a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = it.title;
+          const time = document.createElement("span");
+          time.className = "b-time mono"; time.textContent = relTime(it.date);
+          row.append(stamp, a, time);
+          box.appendChild(row);
+        });
+        if(list.length > 5){
+          const more = document.createElement("button");
+          more.type = "button"; more.className = "more-link";
+          more.textContent = "View all " + list.length + " on the wire →";
+          more.addEventListener("click", () => gotoWire(movie.id));
+          box.appendChild(more);
+        }
+        intelSec.appendChild(box);
+      });
+      body.appendChild(intelSec);
+    }
+
+    // whispers
+    const terms = whisperTerms(mItems);
+    if(terms.length){
+      const wSec = document.createElement("div");
+      wSec.appendChild(sectionLabel("What the wire keeps whispering"));
+      const row = document.createElement("div");
+      row.className = "whispers";
+      terms.forEach(([w, n]) => {
+        const t = document.createElement("span"); t.className = "whisper";
+        t.appendChild(document.createTextNode(w + " "));
+        const nn = document.createElement("span"); nn.className = "n"; nn.textContent = "×" + n;
+        t.appendChild(nn);
+        row.appendChild(t);
+      });
+      wSec.appendChild(row);
+      body.appendChild(wSec);
+    }
+
+    // AI briefing zone
+    const zone = document.createElement("div");
+    zone.className = "brief-zone";
+    renderBriefingInto(zone, movie.id, mItems);
+    body.appendChild(zone);
+
+    panel.appendChild(body);
+    wrap.appendChild(panel);
+  });
+}
+
+/* ================= VIEW SWITCHING ================= */
+
+function setView(v){
+  state.view = v;
+  $("#viewWire").hidden = v !== "wire";
+  $("#viewDoss").hidden = v !== "dossiers";
+  $("#tabWire").setAttribute("aria-selected", v === "wire" ? "true" : "false");
+  $("#tabDoss").setAttribute("aria-selected", v === "dossiers" ? "true" : "false");
+  render();
+}
+
+function render(){
+  if(state.view === "wire") renderWire();
+  else renderDossiers();
+  renderHealth();
+}
+
+/* ================= CLOCK / SCHEDULER ================= */
+
+function tick(){
+  if(!nextRefreshAt){ $("#nextSync").textContent = "—"; return; }
+  const left = nextRefreshAt - Date.now();
+  if(left <= 0){ syncAll(); return; }
+  const m = Math.floor(left / 60000);
+  const s = Math.floor((left % 60000) / 1000);
+  $("#nextSync").textContent = String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+}
+
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden && nextRefreshAt && Date.now() >= nextRefreshAt) syncAll();
+});
+
+$("#syncBtn").addEventListener("click", () => syncAll());
+$("#search").addEventListener("input", e => { state.q = e.target.value; renderFeed(); });
+$("#tabWire").addEventListener("click", () => setView("wire"));
+$("#tabDoss").addEventListener("click", () => setView("dossiers"));
+
+/* ================= BOOT ================= */
+
+renderReleases();
+render();
+store.load().then(m => {
+  dossierMemory = m || {};
+  if(state.view === "dossiers") renderDossiers();
+});
+syncAll();
+setInterval(tick, 1000);
+setInterval(() => {
+  if(syncing || !items.length) return;
+  if(state.view === "wire") renderFeed();     // keep "Xm ago" honest
+}, 60000);
+</script>
+</body>
+</html>
