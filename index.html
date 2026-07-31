@@ -135,6 +135,39 @@
 
   /* ---------- feed cards ---------- */
   .feed{display:flex;flex-direction:column;gap:12px;padding-top:8px}
+  .day-sep{display:flex;align-items:center;gap:10px;margin:10px 0 -2px}
+  .day-sep b{
+    font-family:'Anton',Impact,sans-serif;font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--gold);font-weight:400;
+  }
+  .day-sep i{flex:1;height:1px;background:var(--line)}
+  .day-sep em{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);font-style:normal}
+
+  /* ---------- read state ---------- */
+  .card.read{background:#191C26;border-color:#272B3A}
+  .card.read .headline a{color:var(--muted)}
+  .card.read .headline a:hover{color:var(--paper)}
+  .card.read .stamp{opacity:.55}
+  .card.read::before{
+    content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;
+    background:var(--green);border-radius:0 2px 2px 0;
+  }
+  .read-toggle{
+    margin-left:auto;background:none;border:1px solid var(--line);border-radius:12px;
+    color:var(--muted);font-size:10px;letter-spacing:.08em;padding:2px 9px;
+  }
+  .read-toggle:hover{border-color:var(--muted);color:var(--paper)}
+  .read-toggle[aria-pressed="true"]{color:var(--green);border-color:#2f5a44}
+  .read-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .b-item a:visited,.read-row a{color:var(--muted)}
+  .log-row{
+    display:flex;gap:10px;align-items:baseline;
+    background:var(--panel);border:1px solid var(--line);border-radius:5px;
+    padding:9px 12px;
+  }
+  .log-row a{color:var(--paper);text-decoration:none;flex:1;line-height:1.35}
+  .log-row a:hover{color:#fff;border-bottom:1px solid var(--red)}
+  .log-time{font-size:10px;color:var(--muted);white-space:nowrap}
   .card{
     background:var(--panel);border:1px solid var(--line);border-radius:6px;
     padding:14px 16px 13px;position:relative;
@@ -356,7 +389,9 @@
   <div class="sync-bar-inner mono" aria-live="polite">
     <span>LAST SYNC <b id="lastSync">—</b></span>
     <span>NEXT AUTO-SYNC <b id="nextSync">—</b></span>
-    <span>CYCLE <b>60 MIN</b></span>
+    <span>WINDOW <b>5 DAYS</b></span>
+    <span>ARCHIVE <b id="archInfo">—</b></span>
+    <span>UNREAD <b id="readInfo">—</b></span>
   </div>
 </div>
 
@@ -364,6 +399,7 @@
   <div class="tabs-inner">
     <button class="tab" id="tabWire" type="button" aria-selected="true">Wire</button>
     <button class="tab" id="tabDoss" type="button" aria-selected="false">Dossiers</button>
+    <button class="tab" id="tabRead" type="button" aria-selected="false">Read Log</button>
   </div>
 </nav>
 
@@ -376,6 +412,8 @@
       <div class="chip-row" id="movieChips"></div>
       <div class="filter-label">Classification</div>
       <div class="chip-row" id="typeChips"></div>
+      <div class="filter-label">Reading</div>
+      <div class="chip-row" id="readChips"></div>
       <input id="search" type="search" placeholder="Search headlines… (e.g. doom, trailer, cast)" aria-label="Search headlines">
     </section>
     <div class="feed-meta mono" id="feedMeta"></div>
@@ -386,13 +424,17 @@
     <section class="dossiers" id="dossiers" aria-live="polite"></section>
   </div>
 
+  <div id="viewRead" hidden>
+    <section id="readLog" aria-live="polite"></section>
+  </div>
+
   <footer>
     <div class="filter-label">Source health</div>
     <div class="health" id="health"></div>
     <p class="credit">
       Made by @saviogm92 ·
       Feeds pulled client-side from Reddit RSS and outlet feeds via rss2json.com — no backend, no keys.
-      AI briefings call the Anthropic API — via your own proxy worker on public deploys, a session key you paste, or keyless inside claude.ai. No key is ever stored in this file. Dossier memory lives on this device only.
+      AI briefings call the Anthropic API — via your own proxy worker on public deploys, a session key you paste, or keyless inside claude.ai. No key is ever stored in this file. The 5-day archive and dossier memory live on this device only — the feeds carry just hours of history, so the window fills as the page keeps syncing.
       <em>Everything stamped LEAK, RUMOR or THEORY is unverified fan chatter until Marvel says otherwise.</em>
       Headlines link out to the original source.
     </p>
@@ -424,20 +466,44 @@ const CONFIG = {
 const REFRESH_MS = 60 * 60 * 1000;           // hourly cycle
 const FETCH_TIMEOUT_MS = 12000;
 const AI_TIMEOUT_MS = 60000;      // briefings can take a while to generate
-const MAX_ITEMS = 80;
 const BRIDGE = "https://api.rss2json.com/v1/api.json?rss_url=";
+
+/* The bridge returns only ~10 items per feed, and these outlets publish fast —
+   ScreenRant's entire feed can span two hours. So a 5-day view can't be fetched
+   in one go; it has to be ACCUMULATED. Every sync merges what it finds into a
+   rolling archive that keeps the last WINDOW_DAYS and drops anything older. */
+const WINDOW_DAYS = 5;
+const ARCHIVE_KEY = "spoilerwire:archive:v1";
+const MAX_ARCHIVE = 600;          // stored records
+const MAX_ITEMS = 400;            // rendered items
+
+/* Read tracking — clicking a headline logs it, so the feed can show what's
+   already been seen. The log outlives the 5-day archive on purpose: it's a
+   record of what you read, not of what's currently on the wire. */
+const READ_KEY = "spoilerwire:read:v1";
+const MAX_READ = 500;
 
 const SOURCES = [
   { id:"mss-new", label:"r/MarvelStudiosSpoilers", kind:"reddit",
     feed:"https://www.reddit.com/r/MarvelStudiosSpoilers/new/.rss" },
+  { id:"mss-hot", label:"r/MarvelStudiosSpoilers · hot", kind:"reddit",
+    feed:"https://www.reddit.com/r/MarvelStudiosSpoilers/hot/.rss" },
   { id:"mss-top", label:"r/MarvelStudiosSpoilers · top today", kind:"reddit",
     feed:"https://www.reddit.com/r/MarvelStudiosSpoilers/top/.rss?t=day" },
+  { id:"mss-week", label:"r/MarvelStudiosSpoilers · top this week", kind:"reddit",
+    feed:"https://www.reddit.com/r/MarvelStudiosSpoilers/top/.rss?t=week" },
   { id:"ms-new", label:"r/marvelstudios", kind:"reddit",
     feed:"https://www.reddit.com/r/marvelstudios/new/.rss" },
+  { id:"ms-hot", label:"r/marvelstudios · hot", kind:"reddit",
+    feed:"https://www.reddit.com/r/marvelstudios/hot/.rss" },
   { id:"sr",  label:"ScreenRant",      kind:"news", filter:true, feed:"https://screenrant.com/feed/" },
   { id:"cbm", label:"ComicBookMovie",  kind:"news", filter:true, feed:"https://www.comicbookmovie.com/rss/" },
   { id:"cbr", label:"CBR",             kind:"news", filter:true, feed:"https://www.cbr.com/feed/" },
-  { id:"td",  label:"The Direct",      kind:"news", filter:true, feed:"https://thedirect.com/rss/" }
+  { id:"td",  label:"The Direct",      kind:"news", filter:true, feed:"https://thedirect.com/rss/" },
+  { id:"col", label:"Collider",        kind:"news", filter:true, feed:"https://collider.com/feed/" },
+  { id:"cbc", label:"ComicBook.com",   kind:"news", filter:true, feed:"https://comicbook.com/feed/" },
+  { id:"mw",  label:"MovieWeb",        kind:"news", filter:true, feed:"https://movieweb.com/feed/" },
+  { id:"dl",  label:"Deadline",        kind:"news", filter:true, feed:"https://deadline.com/feed/" }
 ];
 
 // Slate as of mid-2026. X-Men date is trade-reported, not officially locked.
@@ -578,7 +644,7 @@ const STOPWORDS = new Set(("a,an,the,and,or,for,with,from,this,that,will,has,hav
 
 /* ================= STATE ================= */
 
-const state = { movie:"all", type:"all", q:"", view:"wire" };
+const state = { movie:"all", type:"all", read:"all", q:"", view:"wire" };
 const sourceHealth = {};
 const cacheBySource = {};
 let dossierMemory = {};    // movieId -> { versions:[...], seenKeys:[...] } — persisted via store
@@ -623,6 +689,21 @@ function relTime(d){
 }
 
 function hhmm(d){ return d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"}); }
+
+function dayKey(d){
+  if(!d || isNaN(d)) return "undated";
+  return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+}
+
+function dayLabel(d){
+  if(!d || isNaN(d)) return "Undated";
+  const today = new Date(); today.setHours(0,0,0,0);
+  const that = new Date(d); that.setHours(0,0,0,0);
+  const diff = Math.round((today - that) / 86400000);
+  if(diff === 0) return "Today";
+  if(diff === 1) return "Yesterday";
+  return d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short"});
+}
 
 function normTitle(t){
   return t.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().slice(0,120);
@@ -687,6 +768,125 @@ async function fetchSource(src){
   );
 }
 
+/* ================= READ TRACKING ================= */
+
+let readMap = {};   // normTitle -> { at:ISO, l:link, t:title }
+
+function isRead(title){ return !!readMap[normTitle(title)]; }
+
+function readEntries(){
+  return Object.entries(readMap)
+    .map(([k, v]) => ({ key:k, at:new Date(v.at), link:v.l, title:v.t }))
+    .filter(e => !isNaN(e.at))
+    .sort((a, b) => b.at - a.at);
+}
+
+function unreadCount(){
+  return items.reduce((n, it) => n + (isRead(it.title) ? 0 : 1), 0);
+}
+
+async function setRead(title, link, on){
+  const k = normTitle(title);
+  if(on) readMap[k] = { at:new Date().toISOString(), l:link, t:title.slice(0, 200) };
+  else delete readMap[k];
+
+  const keys = Object.keys(readMap);
+  if(keys.length > MAX_READ){                       // drop the oldest reads
+    keys.map(key => [key, Date.parse(readMap[key].at) || 0])
+        .sort((a, b) => a[1] - b[1])
+        .slice(0, keys.length - MAX_READ)
+        .forEach(([key]) => delete readMap[key]);
+  }
+  await store.save(READ_KEY, readMap);
+}
+
+/* Every headline anywhere in the app goes through here, so a click in the
+   dossier buckets or the version timeline marks the story read too. */
+function newsAnchor(title, url, onMarked){
+  const a = document.createElement("a");
+  a.href = url || "#";
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = title;
+  const fire = () => {
+    if(isRead(title)) return;
+    setRead(title, url, true);
+    if(onMarked) onMarked();
+  };
+  a.addEventListener("click", fire);
+  a.addEventListener("auxclick", e => { if(e.button === 1) fire(); });  // middle-click
+  return a;
+}
+
+/* ================= ROLLING 5-DAY ARCHIVE ================= */
+
+let archiveRecs = [];   // slim, persisted records
+
+function dehydrate(it){
+  return {
+    t: it.title.slice(0, 200),
+    d: (it.desc || "").slice(0, 180),
+    l: it.link,
+    s: it.sourceLabel,
+    i: it.sourceId,
+    k: it.kind,
+    // undated items are stamped with first-seen time so the window still works
+    p: (it.date || new Date()).toISOString()
+  };
+}
+
+/* Classification is re-derived on load, so improvements to the detectors
+   apply retroactively to everything already archived. */
+function hydrate(r){
+  const blob = r.t + " " + (r.d || "");
+  return {
+    title: r.t,
+    desc: r.d || "",
+    link: r.l || "#",
+    date: new Date(r.p),
+    sourceId: r.i,
+    sourceLabel: r.s,
+    kind: r.k,
+    type: detectType(r.t, r.k),
+    movies: tagMovies(blob),
+    chars: tagCharacters(blob)
+  };
+}
+
+function mergeIntoArchive(fetched){
+  const byKey = new Map();
+  archiveRecs.forEach(r => byKey.set(normTitle(r.t), r));
+  fetched.forEach(it => {
+    const k = normTitle(it.title);
+    if(!byKey.has(k)) byKey.set(k, dehydrate(it));   // keep first sighting
+  });
+  const cutoff = Date.now() - WINDOW_DAYS * 86400000;
+  archiveRecs = Array.from(byKey.values())
+    .filter(r => { const t = Date.parse(r.p); return isFinite(t) && t >= cutoff; })
+    .sort((a, b) => Date.parse(b.p) - Date.parse(a.p))
+    .slice(0, MAX_ARCHIVE);
+}
+
+function rebuildItems(){
+  items = archiveRecs.slice(0, MAX_ITEMS).map(hydrate);
+}
+
+function archiveDepthDays(){
+  if(!archiveRecs.length) return 0;
+  let oldest = Infinity;
+  archiveRecs.forEach(r => { const t = Date.parse(r.p); if(isFinite(t) && t < oldest) oldest = t; });
+  return isFinite(oldest) ? (Date.now() - oldest) / 86400000 : 0;
+}
+
+function updateArchiveMeta(){
+  const el = $("#archInfo");
+  if(!el) return;
+  if(!archiveRecs.length){ el.textContent = "—"; return; }
+  const depth = archiveDepthDays();
+  el.textContent = archiveRecs.length + " ITEMS · " +
+    (depth < 1 ? Math.max(1, Math.round(depth * 24)) + "H" : depth.toFixed(1) + "D") + " DEEP";
+}
+
 async function syncAll(){
   if(syncing) return;
   syncing = true;
@@ -696,10 +896,12 @@ async function syncAll(){
 
   const results = await Promise.allSettled(SOURCES.map(fetchSource));
 
+  const fetched = [];
   results.forEach((r, i) => {
     const src = SOURCES[i];
     if(r.status === "fulfilled"){
       cacheBySource[src.id] = r.value;
+      fetched.push(...r.value);
       sourceHealth[src.id] = { status:"ok", count:r.value.length, when:new Date() };
     } else {
       const hadCache = (cacheBySource[src.id] || []).length > 0;
@@ -711,16 +913,9 @@ async function syncAll(){
     }
   });
 
-  const seen = new Set();
-  items = Object.values(cacheBySource).flat()
-    .sort((a,b) => (b.date?.getTime()||0) - (a.date?.getTime()||0))
-    .filter(it => {
-      const k = normTitle(it.title);
-      if(seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    })
-    .slice(0, MAX_ITEMS);
+  mergeIntoArchive(fetched);
+  rebuildItems();
+  await store.save(ARCHIVE_KEY, archiveRecs);
 
   const okCount = Object.values(sourceHealth).filter(h => h.status === "ok").length;
   $("#lastSync").textContent = hhmm(new Date()) + (okCount === SOURCES.length ? "" : " (" + okCount + "/" + SOURCES.length + " ok)");
@@ -728,8 +923,9 @@ async function syncAll(){
   nextRefreshAt = Date.now() + REFRESH_MS;
   syncing = false;
   btn.disabled = false; btn.textContent = "Sync now";
-  setLive(okCount > 0 ? "LIVE" : "OFFLINE", okCount > 0);
+  setLive(okCount > 0 ? "LIVE" : (archiveRecs.length ? "ARCHIVE" : "OFFLINE"), okCount > 0);
 
+  updateArchiveMeta();
   render();
   firstPaintDone = true;
 }
@@ -753,30 +949,43 @@ const MAX_SEEN_KEYS = 400;
    2. localStorage    (GitHub Pages / local file — the usual case)
    3. RAM only        (sandboxed previews: memory lasts for the session) */
 const store = {
-  mode: "memory",
-  async load(){
+  mode: null,
+  _pick(){
+    if(this.mode) return this.mode;
     try{
       if(typeof window !== "undefined" && window.storage && window.storage.get){
-        this.mode = "artifact";
-        try{
-          const r = await window.storage.get(MEM_KEY);
-          return r && r.value ? JSON.parse(r.value) : {};
-        }catch(e){ return {}; }             // key doesn't exist yet
+        return (this.mode = "artifact");
       }
     }catch(e){}
-    try{
-      const raw = localStorage.getItem(MEM_KEY);
-      this.mode = "local";
-      return raw ? JSON.parse(raw) : {};
+    try{                                    // write-test: catches disabled/blocked storage
+      localStorage.setItem("__sw_probe", "1");
+      localStorage.removeItem("__sw_probe");
+      return (this.mode = "local");
     }catch(e){}
-    this.mode = "memory";
-    return {};
+    return (this.mode = "memory");
   },
-  async save(obj){
+  async load(key){
+    const m = this._pick();
+    if(m === "artifact"){
+      try{
+        const r = await window.storage.get(key);
+        return r && r.value ? JSON.parse(r.value) : null;
+      }catch(e){ return null; }             // key doesn't exist yet
+    }
+    if(m === "local"){
+      try{
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      }catch(e){ return null; }
+    }
+    return null;
+  },
+  async save(key, obj){
+    const m = this._pick();
     try{
       const s = JSON.stringify(obj);
-      if(this.mode === "artifact"){ await window.storage.set(MEM_KEY, s); return true; }
-      if(this.mode === "local"){ localStorage.setItem(MEM_KEY, s); return true; }
+      if(m === "artifact"){ await window.storage.set(key, s); return true; }
+      if(m === "local"){ localStorage.setItem(key, s); return true; }
     }catch(e){}
     return false;
   },
@@ -925,7 +1134,7 @@ async function generateDossier(movieId, btn){
     const seen = new Set(mem.seenKeys);
     mItems.forEach(it => seen.add(normTitle(it.title)));
     mem.seenKeys = Array.from(seen).slice(-MAX_SEEN_KEYS);
-    await store.save(dossierMemory);
+    await store.save(MEM_KEY, dossierMemory);
   }catch(err){
     dossierErrors[movieId] = String(err.message || err);
   }
@@ -1040,6 +1249,98 @@ function renderChips(){
       () => { state.type = (state.type === t.id ? "all" : t.id); renderWire(); },
       byType[t.id]));
   });
+  const rWrap = $("#readChips");
+  rWrap.innerHTML = "";
+  const unread = unreadCount();
+  const readN = items.length - unread;
+  rWrap.appendChild(chip("All", state.read === "all", () => { state.read = "all"; renderWire(); }));
+  rWrap.appendChild(chip("Unread", state.read === "unread",
+    () => { state.read = (state.read === "unread" ? "all" : "unread"); renderWire(); }, unread));
+  rWrap.appendChild(chip("Read", state.read === "read",
+    () => { state.read = (state.read === "read" ? "all" : "read"); renderWire(); }, readN));
+}
+
+function updateReadMeta(){
+  const el = $("#readInfo");
+  if(el) el.textContent = unreadCount() + " UNREAD";
+  const chips = $("#readChips");
+  if(chips && state.view === "wire") renderChips();
+}
+
+function renderReadLog(){
+  const wrap = $("#readLog");
+  wrap.innerHTML = "";
+  const entries = readEntries();
+
+  if(!entries.length){
+    wrap.appendChild(stateBox("Nothing logged yet.",
+      "Open a headline from the Wire and it lands here — a running record of what you've read, " +
+      "kept on this device even after the story ages out of the 5-day window."));
+    return;
+  }
+
+  const head = document.createElement("div");
+  head.className = "btn-row";
+  head.style.margin = "16px 0 4px";
+  const meta = document.createElement("div");
+  meta.className = "feed-meta mono";
+  meta.style.margin = "0";
+  meta.textContent = entries.length + " STORIES READ · NEWEST FIRST";
+  head.appendChild(meta);
+
+  const clr = document.createElement("button");
+  clr.type = "button"; clr.className = "ghost-btn";
+  clr.textContent = "Clear log";
+  clr.addEventListener("click", async () => {
+    if(clr.dataset.arm){
+      readMap = {};
+      await store.save(READ_KEY, readMap);
+      renderReadLog(); updateReadMeta();
+    } else {
+      clr.dataset.arm = "1";
+      clr.textContent = "Really clear? (tap again)";
+      setTimeout(() => { delete clr.dataset.arm; clr.textContent = "Clear log"; }, 4000);
+    }
+  });
+  head.appendChild(clr);
+  wrap.appendChild(head);
+
+  const perDay = {};
+  entries.forEach(e => { const k = dayKey(e.at); perDay[k] = (perDay[k] || 0) + 1; });
+
+  const list = document.createElement("div");
+  list.className = "feed";
+  let lastDay = null;
+  entries.forEach(e => {
+    const dk = dayKey(e.at);
+    if(dk !== lastDay){
+      lastDay = dk;
+      const sep = document.createElement("div");
+      sep.className = "day-sep";
+      const b = document.createElement("b"); b.textContent = dayLabel(e.at);
+      const line = document.createElement("i");
+      const em = document.createElement("em");
+      em.textContent = perDay[dk] + " read";
+      sep.append(b, line, em);
+      list.appendChild(sep);
+    }
+    const row = document.createElement("div");
+    row.className = "log-row";
+    const time = document.createElement("span");
+    time.className = "log-time mono"; time.textContent = hhmm(e.at);
+    const a = newsAnchor(e.title, e.link);
+    const un = document.createElement("button");
+    un.type = "button"; un.className = "read-toggle mono";
+    un.textContent = "unread";
+    un.title = "Remove from the log";
+    un.addEventListener("click", async () => {
+      await setRead(e.title, e.link, false);
+      renderReadLog(); updateReadMeta();
+    });
+    row.append(time, a, un);
+    list.appendChild(row);
+  });
+  wrap.appendChild(list);
 }
 
 function visibleItems(){
@@ -1047,6 +1348,8 @@ function visibleItems(){
   return items.filter(it =>
     (state.movie === "all" || it.movies.includes(state.movie)) &&
     (state.type === "all" || it.type === state.type) &&
+    (state.read === "all" ||
+      (state.read === "unread" ? !isRead(it.title) : isRead(it.title))) &&
     (!q || it.title.toLowerCase().includes(q))
   );
 }
@@ -1056,9 +1359,18 @@ function renderFeed(){
   feed.innerHTML = "";
   const vis = visibleItems();
 
-  $("#feedMeta").textContent = items.length
-    ? "SHOWING " + vis.length + " / " + items.length + " TRANSMISSIONS"
-    : "";
+  if(items.length){
+    const depth = archiveDepthDays();
+    const filling = depth < WINDOW_DAYS - 0.25;
+    $("#feedMeta").textContent =
+      "SHOWING " + vis.length + " / " + items.length + " TRANSMISSIONS · " +
+      (filling
+        ? "ARCHIVE " + (depth < 1 ? Math.max(1, Math.round(depth*24)) + "H" : depth.toFixed(1) + "D") +
+          " DEEP, FILLING TOWARD " + WINDOW_DAYS + "D"
+        : "FULL " + WINDOW_DAYS + "-DAY WINDOW");
+  } else {
+    $("#feedMeta").textContent = "";
+  }
 
   if(!items.length){
     feed.appendChild(stateBox(
@@ -1076,10 +1388,33 @@ function renderFeed(){
     return;
   }
 
+  // count items per day so each separator can show its haul
+  const perDay = {};
+  vis.forEach(it => { const k = dayKey(it.date); perDay[k] = (perDay[k] || 0) + 1; });
+
   const frag = document.createDocumentFragment();
+  let lastDay = null;
   vis.forEach(it => {
+    const dk = dayKey(it.date);
+    if(dk !== lastDay){
+      lastDay = dk;
+      const sep = document.createElement("div");
+      sep.className = "day-sep";
+      const b = document.createElement("b"); b.textContent = dayLabel(it.date);
+      const line = document.createElement("i");
+      const em = document.createElement("em");
+      em.textContent = perDay[dk] + " item" + (perDay[dk] === 1 ? "" : "s");
+      sep.append(b, line, em);
+      frag.appendChild(sep);
+    }
     const card = document.createElement("article");
-    card.className = "card" + (firstPaintDone ? "" : " fresh");
+    const markCard = () => {
+      const read = isRead(it.title);
+      card.className = "card" + (read ? " read" : "") + (firstPaintDone ? "" : " fresh");
+      toggle.textContent = read ? "✓ read" : "mark read";
+      toggle.setAttribute("aria-pressed", read ? "true" : "false");
+      toggle.title = read ? "Mark as unread" : "Mark as read without opening";
+    };
 
     const top = document.createElement("div");
     top.className = "card-top";
@@ -1090,16 +1425,24 @@ function renderFeed(){
     src.className = "src mono";
     const b = document.createElement("b"); b.textContent = it.sourceLabel;
     src.append(b, document.createTextNode(" · " + relTime(it.date)));
-    top.append(stamp, src);
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "read-toggle mono";
+    toggle.addEventListener("click", async () => {
+      await setRead(it.title, it.link, !isRead(it.title));
+      markCard();
+      updateReadMeta();
+      if(state.read !== "all") renderFeed();   // it no longer belongs in this filter
+    });
+    top.append(stamp, src, toggle);
 
     const h = document.createElement("h2");
     h.className = "headline";
-    const a = document.createElement("a");
-    a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.textContent = it.title;
-    h.appendChild(a);
+    h.appendChild(newsAnchor(it.title, it.link, () => { markCard(); updateReadMeta(); }));
 
     card.append(top, h);
+    markCard();
 
     if(it.movies.length){
       const tags = document.createElement("div");
@@ -1294,9 +1637,7 @@ function renderVersionTimeline(container, mem){
         const row = document.createElement("div"); row.className = "b-item";
         const st = document.createElement("span");
         st.className = "stamp sm " + (n.y || "news"); st.textContent = n.y || "news";
-        const a = document.createElement("a");
-        a.href = n.l || "#"; a.target = "_blank"; a.rel = "noopener noreferrer";
-        a.textContent = n.t;
+        const a = newsAnchor(n.t, n.l);
         row.append(st, a);
         body.appendChild(row);
       });
@@ -1334,7 +1675,7 @@ function renderBriefingInto(zone, movieId, mItems){
     clr.addEventListener("click", async () => {
       if(clr.dataset.arm){
         delete dossierMemory[movieId];
-        await store.save(dossierMemory);
+        await store.save(MEM_KEY, dossierMemory);
         renderDossiers();
       } else {
         clr.dataset.arm = "1";
@@ -1543,9 +1884,7 @@ function renderDossiers(){
           const row = document.createElement("div"); row.className = "b-item";
           const stamp = document.createElement("span");
           stamp.className = "stamp sm " + it.type; stamp.textContent = it.type;
-          const a = document.createElement("a");
-          a.href = it.link; a.target = "_blank"; a.rel = "noopener noreferrer";
-          a.textContent = it.title;
+          const a = newsAnchor(it.title, it.link, () => { row.classList.add("read-row"); });
           const time = document.createElement("span");
           time.className = "b-time mono"; time.textContent = relTime(it.date);
           row.append(stamp, a, time);
@@ -1598,14 +1937,19 @@ function setView(v){
   state.view = v;
   $("#viewWire").hidden = v !== "wire";
   $("#viewDoss").hidden = v !== "dossiers";
+  $("#viewRead").hidden = v !== "read";
+  $("#releases").hidden = v === "read";
   $("#tabWire").setAttribute("aria-selected", v === "wire" ? "true" : "false");
   $("#tabDoss").setAttribute("aria-selected", v === "dossiers" ? "true" : "false");
+  $("#tabRead").setAttribute("aria-selected", v === "read" ? "true" : "false");
   render();
 }
 
 function render(){
   if(state.view === "wire") renderWire();
-  else renderDossiers();
+  else if(state.view === "dossiers") renderDossiers();
+  else renderReadLog();
+  updateReadMeta();
   renderHealth();
 }
 
@@ -1628,12 +1972,30 @@ $("#syncBtn").addEventListener("click", () => syncAll());
 $("#search").addEventListener("input", e => { state.q = e.target.value; renderFeed(); });
 $("#tabWire").addEventListener("click", () => setView("wire"));
 $("#tabDoss").addEventListener("click", () => setView("dossiers"));
+$("#tabRead").addEventListener("click", () => setView("read"));
 
 /* ================= BOOT ================= */
 
 renderReleases();
 render();
-store.load().then(m => {
+store.load(ARCHIVE_KEY).then(a => {
+  if(Array.isArray(a) && a.length){
+    archiveRecs = a;
+    mergeIntoArchive([]);        // prune anything now outside the window
+    rebuildItems();
+    updateArchiveMeta();
+    render();                    // history on screen before the first fetch lands
+  }
+});
+store.load(READ_KEY).then(r => {
+  if(r && typeof r === "object"){
+    readMap = r;
+    updateReadMeta();
+    if(state.view === "wire") renderFeed();
+    else if(state.view === "read") renderReadLog();
+  }
+});
+store.load(MEM_KEY).then(m => {
   dossierMemory = m || {};
   if(state.view === "dossiers") renderDossiers();
 });
